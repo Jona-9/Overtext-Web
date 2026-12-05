@@ -14,5 +14,7 @@ public interface UsuarioService {
 
     UsuarioResponseDTO registrar(UsuarioRequestDTO dto);
 
+    UsuarioResponseDTO actualizar(Long id, UsuarioRequestDTO dto);
+
     void darDeBaja(Long id);
 }

@@ -85,10 +85,13 @@ VALUES
 ('CLIENTE', 'Cliente registrado de la tienda OverText')
 ON CONFLICT (nombre) DO NOTHING;
 
--- Inserción de usuarios iniciales
+-- Inserción de usuarios iniciales (contraseñas cifradas con BCrypt)
+-- Credenciales de prueba:
+--   admin@overtext.pe   -> Admin123!   (Rol: ADMIN)
+--   cliente@overtext.pe -> Cliente123! (Rol: CLIENTE)
 INSERT INTO usuario (email, password, nombre, activo, rol_id)
 VALUES
-('admin@overtext.pe', 'Admin123!', 'Administrador OverText', true, 1),
-('cliente@overtext.pe', 'Cliente123!', 'Joaquin chaparro', true, 2)
-ON CONFLICT (email) DO NOTHING;
+('admin@overtext.pe', '$2a$10$GdqmMuuVFFT28iwvWhmh5uzkIep29n8VSc1qO7dj5t.CSvJuOuvbO', 'Administrador OverText', true, 1),
+('cliente@overtext.pe', '$2a$10$kG6RqKeI1kz8I.J7Xb7hVujH2jO8e7W6OJPK/UggZxFFdjg6.teFq', 'Joaquin chaparro', true, 2)
+ON CONFLICT (email) DO UPDATE SET password = EXCLUDED.password;
 

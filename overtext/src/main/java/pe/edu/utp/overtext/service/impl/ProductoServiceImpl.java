@@ -74,6 +74,13 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
+    public List<ProductoResponseDTO> buscarPorNombre(String nombre) {
+        return productoRepository.findByNombreContainingIgnoreCaseAndActivoTrue(nombre).stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    @Override
     public Optional<ProductoResponseDTO> buscarPorId(Long id) {
         return productoRepository.findById(id).map(this::toResponseDTO);
     }

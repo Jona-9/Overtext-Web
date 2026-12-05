@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import pe.edu.utp.overtext.dto.ProductoRequestDTO;
 import pe.edu.utp.overtext.dto.ProductoResponseDTO;
 import pe.edu.utp.overtext.service.ProductoService;
@@ -39,6 +42,15 @@ public class ProductoRestController {
     @GetMapping("/nativos")
     public ResponseEntity<List<ProductoResponseDTO>> listarNativos() {
         return ResponseEntity.ok(productoService.listarDisponiblesNativo());
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<ProductoResponseDTO>> buscarPorNombre(
+            @RequestParam
+            @NotBlank(message = "El nombre de búsqueda es obligatorio")
+            @Size(min = 2, max = 100, message = "El nombre de búsqueda debe tener entre 2 y 100 caracteres")
+            String nombre) {
+        return ResponseEntity.ok(productoService.buscarPorNombre(nombre));
     }
 
     @GetMapping("/{id}")

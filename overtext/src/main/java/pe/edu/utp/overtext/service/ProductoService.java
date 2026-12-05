@@ -14,6 +14,8 @@ public interface ProductoService {
 
     List<ProductoResponseDTO> listarDisponiblesNativo();
 
+    List<ProductoResponseDTO> buscarPorNombre(String nombre);
+
     Optional<ProductoResponseDTO> buscarPorId(Long id);
 
     ProductoResponseDTO crear(ProductoRequestDTO dto);

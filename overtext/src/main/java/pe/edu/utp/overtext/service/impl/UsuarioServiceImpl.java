@@ -3,6 +3,7 @@ package pe.edu.utp.overtext.service.impl;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +21,15 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioServiceImpl(UsuarioRepository usuarioRepository, RolRepository rolRepository) {
+    public UsuarioServiceImpl(
+            UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private UsuarioResponseDTO toResponseDTO(Usuario u) {
@@ -66,13 +72,39 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         Usuario usuario = new Usuario();
         usuario.setEmail(dto.getEmail());
-        usuario.setPassword(dto.getPassword());
+        usuario.setPassword(passwordEncoder.encode(dto.getPassword()));
         usuario.setNombre(dto.getNombre());
         usuario.setActivo(true);
         usuario.setRol(rol);
 
         Usuario guardado = usuarioRepository.save(usuario);
         return toResponseDTO(guardado);
+    }
+
+    @Override
+    @Transactional
+    public UsuarioResponseDTO actualizar(Long id, UsuarioRequestDTO dto) {
+        Usuario existente = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con ID: " + id));
+
+        if (!existente.getEmail().equalsIgnoreCase(dto.getEmail())) {
+            usuarioRepository.findByEmail(dto.getEmail()).ifPresent(otro -> {
+                if (!otro.getId().equals(id)) {
+                    throw new IllegalArgumentException("Ya existe otro usuario con el email: " + dto.getEmail());
+                }
+            });
+        }
+
+        Rol rol = rolRepository.findById(dto.getRolId())
+                .orElseThrow(() -> new IllegalArgumentException("Rol no encontrado con ID: " + dto.getRolId()));
+
+        existente.setEmail(dto.getEmail());
+        existente.setPassword(passwordEncoder.encode(dto.getPassword()));
+        existente.setNombre(dto.getNombre());
+        existente.setRol(rol);
+
+        Usuario actualizado = usuarioRepository.save(existente);
+        return toResponseDTO(actualizado);
     }
 
     @Override
